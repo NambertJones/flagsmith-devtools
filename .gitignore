@@ -1,3 +1,7 @@
 node_modules/
 devtools.config.json
 *.zip
+docs/demo.mp4
+test/video/
+DEMO.md
+SUBMISSION.md
