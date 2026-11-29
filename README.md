@@ -20,7 +20,7 @@ the override and you fall back to the shared state.
 Requires Docker and Node 18+.
 
 ```bash
-git clone <this-repo> && cd flagsmith-devtools
+git clone https://github.com/NambertJones/flagsmith-devtools && cd flagsmith-devtools
 docker compose up -d          # Flagsmith on :8000, demo app on :8080
 node scripts/seed.mjs         # creates admin, project and demo flags, prints your keys
 ```

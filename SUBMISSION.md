@@ -27,7 +27,7 @@ Flagsmith, seed script, demo app, unit tests, a live API test and a real-Chrome 
 
 **Try it in 3 commands:**
 ```
-git clone <repo-url> && cd flagsmith-devtools
+git clone https://github.com/NambertJones/flagsmith-devtools && cd flagsmith-devtools
 docker compose up -d
 node scripts/seed.mjs
 ```
@@ -36,4 +36,4 @@ Then load `extension/` unpacked at `chrome://extensions` and paste the values th
 **Tech:** Chrome Manifest V3, vanilla JS, Flagsmith REST API (identities and identity feature states),
 Docker Compose, Node test runner.
 
-**Links:** repo `<repo-url>` · demo video `<video-url>`
+**Links:** repo `https://github.com/NambertJones/flagsmith-devtools` · demo video `<video-url>`
