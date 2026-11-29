@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo app</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    .banner { background: #6837fc; color: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+    .card { border: 1px solid #8884; border-radius: 8px; padding: 12px 16px; margin: 8px 0; }
+    .on { color: #1a7f37; } .off { color: #b3261e; }
+    body.dark { background: #15151c; color: #eee; }
+    code { background: #8882; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div id="banner" class="banner" hidden></div>
+  <h1>Demo app</h1>
+  <p>Evaluating flags for identity <code id="who"></code>. Open the <b>Flagsmith DevTools</b> extension and flip a flag for yourself.</p>
+  <div id="flags"></div>
+  <p id="err" style="color:#b3261e"></p>
+  <script>
+    // Open as: http://localhost:8080/?env=<environment key>&identity=alice[&api=http://localhost:8000]
+    const q = new URLSearchParams(location.search);
+    const cfg = {
+      api: q.get('api') || localStorage.api || 'http://localhost:8000',
+      env: q.get('env') || localStorage.env,
+      identity: q.get('identity') || localStorage.identity || 'alice',
+    };
+    Object.assign(localStorage, cfg);
+    document.getElementById('who').textContent = cfg.identity;
+
+    fetch(`${cfg.api}/api/v1/identities/?identifier=${encodeURIComponent(cfg.identity)}`, {
+      headers: { 'X-Environment-Key': cfg.env || '' },
+    })
+      .then((r) => { if (!r.ok) throw new Error(`Flagsmith returned ${r.status}. Add ?env=<environment key> to the URL.`); return r.json(); })
+      .then(({ flags }) => {
+        const by = Object.fromEntries(flags.map((f) => [f.feature.name, f]));
+        document.body.classList.toggle('dark', !!by.dark_mode?.enabled);
+        const banner = by.welcome_banner;
+        if (banner?.enabled) {
+          const el = document.getElementById('banner');
+          el.textContent = banner.feature_state_value ?? '';
+          el.hidden = false;
+        }
+        document.getElementById('flags').innerHTML = flags.map((f) =>
+          `<div class="card"><b>${esc(f.feature.name)}</b> <span class="${f.enabled ? 'on' : 'off'}">${f.enabled ? 'ON' : 'OFF'}</span>` +
+          (f.feature_state_value != null ? ` · value: <code>${esc(f.feature_state_value)}</code>` : '') + '</div>').join('');
+      })
+      .catch((e) => { document.getElementById('err').textContent = e.message; });
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  </script>
+</body>
+</html>

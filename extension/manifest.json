@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Flagsmith DevTools",
+  "version": "0.2.0",
+  "description": "See and flip Flagsmith feature flags for just yourself (server-side identity overrides) on a self-hosted Flagsmith. No app code changes.",
+  "permissions": ["storage", "tabs", "alarms"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "panel.html", "default_title": "Flagsmith DevTools" },
+  "devtools_page": "devtools.html",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

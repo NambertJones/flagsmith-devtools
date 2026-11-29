@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Flagsmith DevTools</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <strong>Flagsmith DevTools</strong>
+    <span id="status" class="muted"></span>
+    <button id="btn-settings" class="ghost" title="Settings">⚙</button>
+  </header>
+
+  <section id="view-settings" hidden>
+    <div id="detected" class="detected" hidden>
+      <span>Found in this page: <b id="detected-text"></b></span>
+      <button id="btn-use-detected">Use it</button>
+    </div>
+    <label>API URL <input id="f-apiUrl" placeholder="http://localhost:8000"></label>
+    <label>Environment key (client-side SDK key) <input id="f-environmentKey"></label>
+    <label>Admin API token <input id="f-adminToken" type="password" autocomplete="off"></label>
+    <p class="muted small">Needed only to write your personal overrides. Stored in this browser profile.</p>
+    <label>Your identity <input id="f-identity" placeholder="alice"></label>
+    <div class="row"><button id="btn-save">Save &amp; load</button><span id="settings-msg" class="muted small"></span></div>
+  </section>
+
+  <section id="view-flags" hidden>
+    <div class="row">
+      <input id="search" placeholder="Filter flags…">
+      <button id="btn-refresh" class="ghost" title="Refresh">↻</button>
+    </div>
+    <div class="muted small">Viewing as <b id="who"></b> · changes affect only this identity</div>
+    <ul id="flags"></ul>
+    <div class="row">
+      <button id="btn-reset-all" class="ghost">Reset all my overrides</button>
+      <label class="inline small">auto-reset after <select id="ttl"></select></label>
+      <label class="inline small"><input type="checkbox" id="auto-reload" checked> reload tab</label>
+    </div>
+  </section>
+
+  <div id="error" class="error" hidden></div>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

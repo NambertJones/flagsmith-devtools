@@ -1,0 +1,61 @@
+# Self-hosted Flagsmith (Postgres) + a tiny demo app. For local trials only:
+# change the secrets below before exposing this anywhere.
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:password@postgres:5432/flagsmith
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: '*'
+  FLAGSMITH_DOMAIN: localhost:8000
+  DJANGO_SECRET_KEY: devtools-demo-secret-change-me
+  TASK_RUN_METHOD: SYNCHRONOUSLY
+
+volumes:
+  pgdata:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: flagsmith
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -d flagsmith -U postgres']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+
+  migrate-db:
+    image: docker.flagsmith.com/flagsmith/flagsmith:latest
+    command: [migrate]
+    environment:
+      <<: *flagsmith-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flagsmith:
+    image: docker.flagsmith.com/flagsmith/flagsmith:latest
+    restart: unless-stopped
+    command: [serve]
+    environment:
+      <<: *flagsmith-env
+    ports:
+      - '8000:8000'
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  # Static demo page at http://localhost:8080 that renders flags for an identity.
+  demo:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./demo:/usr/share/nginx/html:ro
+    ports:
+      - '8080:80'
